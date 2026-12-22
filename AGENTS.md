@@ -7,3 +7,5 @@ Keep a separate T3 thread for each game. Work only in the intended repository. N
 Limit concurrent Studio instances to two per game, including existing windows. Check Studio IDs first and connect only one writer to the matching Rojo server.
 ChatGPT may be prompted directly for original art when needed. Keep private code and credentials out of art prompts.
 Use Claude Opus 5.6 High for Blender kits. For complex kit work use Extra High. Establish one representative asset first and record scale, palette, silhouette, material choices, detail budget and export settings in the game style guide. Match subsequent assets to that reference and verify them in Studio.
+
+Consult HANDOFF.local.md when available. Check Packages.local/Fish-Handoff/06_UI_Expansion and 02_NEW_ART_DIRECTION.md before using legacy references. Verify the active place and work in a duplicate. Never publish or test on real saves.
