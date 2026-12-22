@@ -1,0 +1,35 @@
+{
+    "tree":  {
+                 "$className":  "DataModel",
+                 "ServerScriptService":  {
+                                             "Merge-Fish-Farm":  {
+                                                                     "$path":  "src/server",
+                                                                     "$ignoreUnknownInstances":  true
+                                                                 },
+                                             "$className":  "ServerScriptService",
+                                             "$ignoreUnknownInstances":  true
+                                         },
+                 "ReplicatedStorage":  {
+                                           "Merge-Fish-Farm":  {
+                                                                   "$path":  "src/shared",
+                                                                   "$ignoreUnknownInstances":  true
+                                                               },
+                                           "$className":  "ReplicatedStorage",
+                                           "$ignoreUnknownInstances":  true
+                                       },
+                 "StarterPlayer":  {
+                                       "$className":  "StarterPlayer",
+                                       "$ignoreUnknownInstances":  true,
+                                       "StarterPlayerScripts":  {
+                                                                    "Merge-Fish-Farm":  {
+                                                                                            "$path":  "src/client",
+                                                                                            "$ignoreUnknownInstances":  true
+                                                                                        },
+                                                                    "$className":  "StarterPlayerScripts",
+                                                                    "$ignoreUnknownInstances":  true
+                                                                }
+                                   }
+             },
+    "name":  "Merge-Fish-Farm",
+    "servePort":  34873
+}

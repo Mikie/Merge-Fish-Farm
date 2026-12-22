@@ -1,0 +1,5 @@
+*.rbxl*
+*.rbxm*
+.env*
+*.blend1
+sourcemap.json
