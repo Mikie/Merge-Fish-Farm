@@ -31,5 +31,6 @@
                                    }
              },
     "name":  "Merge-Fish-Farm",
-    "servePort":  34873
+    "servePort":  34873,
+    "servePlaceIds":  [98488578866647]
 }
