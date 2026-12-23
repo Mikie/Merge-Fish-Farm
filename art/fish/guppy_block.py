@@ -18,16 +18,17 @@ def make():
     def cheek(p,fc,*a):
         if fc in('left','right') and -1.45<p.y<-.95 and -.6<p.z<-.3: return P
         return head(p,fc,*a)
-    # tall narrow head, then two steps down to the tail
-    f.box((-1.32,1.32),(-2.45,-.35),(-1.45,1.5),cheek)
+    # rounded head: a core box with a smaller step on the top, belly and face
+    f.box((-1.38,1.38),(-2.1,-.3),(-1.12,1.14),cheek)
+    f.box((-1.08,1.08),(-1.85,-.2),(-1.5,1.5),cheek)
+    smile=["","","","","","...K.....K...",".PPKKKKKKKPP.","....KPPPK....",".....KKK....."]
+    f.box((-1.34,1.34),(-2.5,-2.0),(-.9,.95),art(smile,{'K':K,'P':'#ff7a78'},'front',head),t=.206)
     f.box((-1.06,1.06),(-.45,1.3),(-1.2,1.22),side)
     f.box((-.62,.62),(1.2,2.05),(-.7,.78),O)
-    # eyes wrap round the front corners: one big shiny eye from the front, the side and between
-    e={'K':K,'W':W,'O':'#d9660f'}
-    inn=["WKKK","WKKW","WKKK","WOOK"]; outr=["KKKW","WKKW","KKKW","KOOW"]
-    f.pair((.5,1.44),(-2.57,-1.6),(-.25,.75),(art(inn,e,'front',art(outr,e,'right',flat(K,0))),art(outr,e,'front',art(inn,e,'left',flat(K,0)))))
-    # small fish lips, open smile
-    f.box((-.68,.68),(-2.66,-2.35),(-1.16,-.36),art([".....","KKKKK",".KPK."],{'K':K,'P':'#ff6b6b'},'front',flat('#ffb04a',.05)),t=.27)
+    # dark glossy eyes set into the front corners, one glint that wraps round, warm lower rim
+    e={'K':K,'W':W,'O':'#8a3a10'}
+    inn=["KKW","KKW","KKK","KOO"]; outr=[r[::-1] for r in inn]
+    f.pair((.8,1.4),(-2.56,-1.96),(-.12,.7),(art(inn,e,'front',art(outr,e,'right',flat(K,0))),art(outr,e,'front',art(inn,e,'left',flat(K,0)))),t=.2)
     # huge flag tail: the one thing you remember about a guppy
     def fan(p,fc,*a):
         if p.y>3.3 or abs(p.z-.1)>(1.95 if p.y>2.5 else 9): return flat(Y)(p,fc,*a)
