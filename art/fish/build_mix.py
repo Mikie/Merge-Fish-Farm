@@ -4,13 +4,14 @@ from mixkit import *; import guppy_mix,roboray_mix,megalodon_mix
 MODS=dict(guppy=guppy_mix,roboray=roboray_mix,megalodon=megalodon_mix)
 out,key=sys.argv[sys.argv.index('--')+1:][:2]; pic=os.path.join(out,'pics'); os.makedirs(pic,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True); cam=stage()
+AIM=(0,.3,1.2 if key=='megalodon' else .5)
 if key!='pond':
     f=MODS[key].make(); objs,r=finish(f,out); export(objs,os.path.join(out,f.name))
-    for k,d in dict(VIEWS,behind=(.5,.95,.8)).items(): shot(cam,os.path.join(pic,f'{f.name}_{k}.png'),d,dist=17,target=(0,.3,.5))
+    for k,d in dict(VIEWS,behind=(.5,.95,.8)).items(): shot(cam,os.path.join(pic,f'{f.name}_{k}.png'),d,dist=17,target=AIM)
     # shape test: the fish as one black outline
     m=bpy.data.materials.new('K'); m.use_nodes=True; b=next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value=(0,0,0,1); b.inputs['Specular IOR Level'].default_value=0
     for o in objs: o.data.materials[0]=m
-    shot(cam,os.path.join(pic,f.name+'_shape.png'),VIEWS['threeq'],size=350,dist=17,target=(0,.3,.5))
+    shot(cam,os.path.join(pic,f.name+'_shape.png'),VIEWS['threeq'],size=350,dist=17,target=AIM)
     json.dump(r,open(os.path.join(out,f.name+'_report.json'),'w'),indent=1); print('REPORT',f.name,json.dumps(r))
 else:
     # a crowded pond, seen from the bank the way a player would
