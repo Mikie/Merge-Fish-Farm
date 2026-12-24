@@ -1,42 +1,46 @@
 from mixkit import *
+SCALE=1
 def make():
-    f=Fish('CosmicMegalodon'); S='#2a35a0';S2='#3a49c4';N='#7a35e0';B='#f2f3ff';G='#ffc42e';C='#2fe6ea';K='#120f30';W='#ffffff';R='#4a1470';T='#fff6e2'
-    # upper head: wide tapered snout, eyes sit on its slanted cheeks
-    h=Body([(-3.45,.82,.92,.3,.1,.08,.08),(-3.2,1.05,1.12,.22,.12,.1,.1),(-2.1,1.78,1.78,.16,.16,.12,.12),(-1.1,1.9,2.0,.05,.2,.12,.12)])
-    h.build(f,lambda i,k:{0:S2,4:R}.get(k,S),front=S)
-    b=Body([(-1.12,1.89,1.99,-1.96,.2,.45,.36),(-.2,1.86,1.98,-1.72,.2,.5,.5),(.9,1.42,1.6,-1.25,.2,.42,.55),(1.9,.82,1.08,-.62,.14,.26,.36),(2.6,.42,.72,-.14,.1,.1,.12)])
-    # violet flank steps up over the back so it shows from above
-    b.build(f,lambda i,k:B if (k==4 or k in(3,5) and i>0) and i<3 else N if i in(1,2) and k in(1,2,6,7) or (i==2 and k==0) else (S2 if k==0 else S),front=R)
-    # strong lower jaw: same blue as the head so it never fades out, pale only underneath
+    f=Fish('CosmicMegalodon'); S='#2433a0';S2='#3346c8';N='#7a35e0';N2='#b44cf2';B='#f2f3ff';G='#ffc42e';C='#2fe6ea';K='=#0f0d2a';W='=#ffffff';R='=#3d1064';T_='=#ffffff'
+    def space(p,n,i,j):
+        """night-blue shark with one broad nebula sweeping over the back"""
+        if n.z<-.75 and p.y>-1.2: return soft(B,p,.03)
+        d=p.y+.45*abs(p.x)-.55*p.z+.2*(noise(i,j,7)-.5)
+        if .1<d<.75: return soft(N2,p,.08)
+        if -.45<d<1.45: return soft(N,p,.08)
+        return soft(S2 if n.z>.6 else S,p,.08)
+    h=Body([(-3.45,.82,.92,.3,.12,.08,.08),(-3.2,1.05,1.14,.22,.14,.1,.1),(-2.1,1.78,1.8,.16,.2,.12,.12),(-1.1,1.9,2.0,.05,.24,.12,.12)])
+    h.build(f,lambda i,k:R if k==4 else space,front=S)
+    b=Body([(-1.12,1.89,1.99,-1.96,.24,.45,.36),(-.2,1.86,1.98,-1.72,.24,.5,.5),(.9,1.42,1.6,-1.25,.24,.42,.55),(1.9,.82,1.08,-.62,.18,.26,.36),(2.6,.46,.72,-.14,.12,.1,.12)])
+    b.build(f,lambda i,k:B if k==4 or k in(3,5) and i>0 else space,front=R)
     j=Body([(-3.4,1.08,-.92,-1.62,.1,.12,.12),(-3.1,1.36,-.92,-1.95,.1,.3,.26),(-2.2,1.78,-.9,-2.05,.1,.4,.32),(-1.0,1.88,-.8,-1.95,.1,.45,.36)])
     j.build(f,lambda i,k:R if k==0 else B if k==4 else S,front=S)
-    for s in (1,-1): f.box(M.Translation((s*1.66,-1.22,-.45)),.42,.62,1.5,S,z0=-.75)   # cheek that joins both jaws
+    for s in (1,-1): f.box(M.Translation((s*1.66,-1.22,-.45)),.42,.62,1.5,'='+S,z0=-.75)
     f.box(M.Translation((0,-1.2,-.5)),3.3,.5,1.4,R,z0=-.7)
-    def tooth(x,y,z,w,l,down,yaw=0): f.box(M.Translation((x,y,z))@M.Rotation(yaw,4,'Z')@M.Rotation(math.pi if down else 0,4,'X'),w,.26,l,T,.8,z0=-.08)
-    for x in (-.52,.0,.52): tooth(x,-3.2,.24,.4,.46,True)
-    for x in (-.7,.7): tooth(x,-3.12,-.92,.4,.44,False)
-    for s in (1,-1):
-        for y,x in ((-2.75,1.18),(-2.05,1.6)): tooth(s*x,y,.2,.42,.46,True,s*math.radians(62))
-        for y,x in ((-2.5,1.42),(-1.85,1.6)): tooth(s*x,y,-.92,.4,.42,False,s*math.radians(72))
-    # it is eating a star
-    f.glow=True; f.plate(FRONT(-2.75,-.36),star(.6,k=.5),.3,G,z0=-.15); f.glow=False
-    # fins
-    tip(f,SIDE,[(-.75,1.8),(-.1,2.9),(.8,3.75),(1.5,3.95),(1.2,2.7),(1.3,1.1)],.55,S,C,(-1,3.25),(2,3.0))
+    f.box(M.Translation((0,-2.1,-.95)),1.5,1.7,.24,'=#ff5f9e',.86)
+    teeth(f,[(0,-3.27),(.66,-3.27),(.92,-3.0),(1.6,-2.08),(1.7,-1.55)],.22,True,T_,.44,.06,.46); teeth(f,[(0,-3.24),(.92,-3.24),(1.22,-2.98),(1.6,-2.15),(1.68,-1.6)],-.9,False,T_,.44,.06,.4)
+    def gtip(m,pts,t,a,b_):                                  # fin with a glowing tip
+        slab(f,m,clip(pts,b_,a),t,space); f.glow=True; slab(f,m,clip(pts,a,b_),t*.96,C); f.glow=False
+    gtip(SIDE,[(-.75,1.8),(-.1,2.9),(.8,3.75),(1.5,3.95),(1.2,2.7),(1.3,1.1)],.66,(-1,3.3),(2,3.05))
     moon=[(2.3,.62),(2.75,1.45),(3.2,2.3),(3.55,2.65),(3.5,1.6),(3.12,.3),(3.4,-.75),(3.5,-1.4),(3.15,-1.3),(2.7,-.6),(2.3,-.08)]
-    up=clip(moon,(2,.3),(4,.3)); lo=clip(moon,(4,.3),(2,.3))
-    tip(f,SIDE,up,.5,S,C,(2,1.65),(4,1.65)); tip(f,SIDE,lo,.5,S,C,(4,-.8),(2,-.8))
+    gtip(SIDE,clip(moon,(2,.3),(4,.3)),.6,(2,1.7),(4,1.7)); gtip(SIDE,clip(moon,(4,.3),(2,.3)),.6,(4,-.85),(2,-.85))
     for s in (1,-1):
-        m=M.Translation((s*1.6,-.35,-.85))@M.Rotation(s*math.radians(20),4,'Y')
-        P=[(s*x,y) for x,y in ((-.2,-.6),(.75,-.35),(1.4,.55),(1.5,1.25),(.7,.85),(-.2,.6))]
-        l=((s*.85,-3*s),(s*1.0,3*s)); tip(f,m,P,.44,S,C,l[1],l[0])
-        pan=2 if s>0 else 6
-        p,n=h.surf(pan,-2.55,.42 if s>0 else .58); e=frame(p,n)
-        mark(f,e,rect(1.0,.8),K,.03); mark(f,e,rect(.72,.62,0,-.02),C,.055); mark(f,e,rect(.42,.44,-s*.08,.07),K,.08); mark(f,e,rect(.2,.2,-s*.08+.1,.18),W,.105)
-        f.box(e@M.Translation((0,.5,0))@M.Rotation(s*math.radians(9),4,'Z'),1.08,.24,.24,S2,z0=-.12)
-        for i in range(3):                                   # gills, painted
-            y=-.98+i*.27; q=frame((s*1.88,y,.2),(s,0,0)); mark(f,q,[(s*a,c) for a,c in ((-.07,.55),(.07,.55),(.17,0),(.07,-.5),(-.07,-.5),(.03,0))],C,.05)
-        for y,r in ((.28,.46),(1.1,.38),(1.75,.27)):
-            p,n=b.surf(pan,y,.5); mark(f,frame(p,n),star(r,k=.5),G,.06)
-    ring(f,M.Translation((0,-2.05,2.5))@M.Rotation(math.radians(8),4,'X'),.95,.3,.26,G,10)
+        m=M.Translation((s*1.6,-.35,-.85))@M.Rotation(s*math.radians(16),4,'Y')
+        gtip(m,[(s*x,y) for x,y in ((-.2,-.6),(.75,-.35),(1.4,.55),(1.5,1.25),(.7,.85),(-.2,.6))],.5,*((( .98,3),(.98,-3)) if s>0 else ((-.98,-3),(-.98,3))))
+        pan=2 if s>0 else 6; p,n=h.surf(pan,-2.5,.42 if s>0 else .58); e=frame(p,n); q=lambda pts:[(s*x,y) for x,y in pts]   # +x = away from the nose
+        mark(f,e,q([(-.56,-.42),(.52,-.42),(.52,.5),(-.56,.16)]),K,.03); mark(f,e,q([(-.44,-.31),(.4,-.31),(.4,.36),(-.44,.08)]),'='+C,.055)
+        mark(f,e,q([(-.2,-.31),(.16,-.31),(.16,.28),(-.2,.16)]),K,.08); mark(f,e,rect(.2,.2,s*.2,.1),W,.105)
+        mark(f,e,q([(-.66,.1),(.6,.46),(.6,.68),(-.66,.34)]),'='+G,.16)                              # gold lid, slanted and tucked in
+        f.glow=True
+        for i in range(3): mark(f,frame((s*1.88,-.98+i*.27,.2),(s,0,0)),rect(.14,1.15-.22*i),C,.05)
+        f.glow=False
+        # star map: big gold stars over the flank and back
+        for k,y,t,r in ((2,.2,.42,.44),(2,1.25,.55,.32),(0,-.55,.86,.36),(0,.62,.86,.3)):
+            k2,t2=(k,t) if s>0 else ({2:6,0:0}[k],1-t); p,n=b.surf(k2,y,t2); mark(f,frame(p,n,spin=.2*s),star(r,k=.52),'='+G,.07)
+    fr=frame((0,-2.62,1.46),(0,-.5,1),(0,-1,0)); f.plate(fr,[(-.6,-.55),(.6,-.55),(.66,.1),(0,.72),(-.66,.1)],.18,'='+G,z0=-.06); f.glow=True; f.box(fr,.56,.56,.4,C,.45,z0=.08); f.glow=False
+    # halo that is also a crown: gold ring with glowing crystals growing from it
+    hm=M.Translation((0,-1.55,2.38))@M.Rotation(math.radians(7),4,'X'); ring(f,hm,1.16,.34,.28,'='+G,12); f.glow=True
+    for i in range(6): a=i*math.pi/3+math.pi/6; big=i in(4,3,5); f.box(hm@M.Translation((1.16*math.cos(a),1.16*math.sin(a),0))@M.Rotation(a,4,'Z')@M.Rotation(.18,4,'Y'),.3,.3,.8 if i%2 else .56,C,.25,z0=.08)
+    f.glow=False
     for p in f.v+f.gv: p.z+=.8                               # ride high so the jaw stays above water
     return f
