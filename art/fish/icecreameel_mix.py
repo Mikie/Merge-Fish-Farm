@@ -3,14 +3,14 @@ SCALE=.94
 def make():
     f=Fish('IceCreamEel'); P='#ff8fc2';V_='#fff0c8';B='#5fe0b0';W1='#eba85a';W2='=#a8602a';K='=#4a1d2e';W='=#ffffff';R='#e0203a';T_='=#ff5a86';Y='#ffe14a'
     # one smooth S, sampled finely: x swings left and right while the body gets thinner
-    def at(t): return V((1.25*math.sin(2.05*math.pi*t),-2.1+5.75*t,.32*max(0,t-.7)/.3))
+    def at(t): return V((1.5*math.sin(2.0*math.pi*t),-2.1+5.2*t,1.75*max(0,(t-.5)/.5)**1.5))
     N=400; L=[0]
     for i in range(N): L.append(L[-1]+(at((i+1)/N)-at(i/N)).length)
     def by(s): i=min(range(N+1),key=lambda k:abs(L[k]-s)); return at(i/N)
-    total=L[-1]; wid=lambda s:1.0-.1*s/total if s<.45*total else 1.0-.045-(.72*((s/total-.45)/.55)**1.25)
+    total=L[-1]; wid=lambda s:.98-.68*(s/total)**1.15
     q=lambda s,k=1: tuple(by(s))+(wid(s)*k,wid(s)*k*.96)
-    # vanilla and mint scoops
-    Worm([q(.0,.86),q(.22,1.04),q(.75,1.04),q(.98,.9)]).build(f,lambda i,k:V_)
+    # pink neck, so the head belongs to the body, then a mint scoop
+    Worm([q(.0,.86),q(.22,1.04),q(.75,1.04),q(.98,.9)]).build(f,lambda i,k:P)
     Worm([q(.9,.9),q(1.12,1.1),q(1.95,1.1),q(2.2,.98)]).build(f,lambda i,k:B)
     # waffle cone: real rings and edge strips, so the grid is always even
     st=[]; kind=[]; s=2.05
@@ -36,11 +36,14 @@ def make():
     f.glow=True; f.plate(M.Translation((1.1,-2.5,2.95))@M.Rotation(math.pi/2,4,'X'),star(.66,k=.52),.34,Y,z0=-.17); f.glow=False
     for i,(k,y,t,a) in enumerate(((0,-3.0,.14,.5),(0,-2.05,.2,-.6),(0,-3.0,.82,-.4),(2,-2.9,.72,.6),(2,-2.35,.35,-.5),(6,-2.9,.28,-.6),(6,-2.35,.65,.5),(1,-2.5,.5,.2),(7,-2.5,.5,.9))):
         p,n=h.surf(k,y,t); f.glow=i%2==0; f.box(frame(p,n,spin=a),.5,.19,.15,Y if f.glow else W,z0=-.05); f.glow=False
-    # glowing sprinkles on the icing
-    for n_,s in enumerate((2.75,3.05,3.85,4.25,5.2,5.6)):
-        c=by(s); f.glow=n_%2==0; f.box(TR(c.x+(.28 if n_%2 else -.28)*wid(s),c.y,c.z+wid(s)*.96,rz=n_*53),.44,.18,.16,Y if f.glow else W,z0=-.04); f.glow=False
-    # wavy frill that follow the spine
-    for s,k in ((1.55,1.0),(3.3,.95),(4.7,.8),(5.95,.6)):
-        a,b=by(s-.1),by(s+.1); c=by(s); d=(b-a).normalized(); m=M.Translation(c+V((0,0,wid(s)*.9)))@M.Rotation(math.atan2(-d.x,d.y),4,'Z')@SIDE
-        slab(f,m,[(u*k,w*k) for u,w in ((-.55,-.25),(-.42,.6),(.25,1.18),(.66,.96),(.5,-.25))],.44*k,B)
+    # one long mint ribbon fin along the back, like a real eel, in even waves that get smaller
+    n=20; s0,s1=1.05,total-.25; cut=[]
+    for i in range(n+1):
+        s=s0+(s1-s0)*i/n; d=(by(min(s+.1,total))-by(s-.1)).normalized(); r=V((-d.y,d.x,0)).normalized(); c=by(s)+V((0,0,wid(s)*.8)); u=1-.5*i/n
+        h_=(.2+.16*u)+(.3+.55*u)*(0,.8,1,.7)[i%4]*(i<n); t=.3*u
+        cut.append([c-r*t/2,c+r*t/2,c+r*t/2+V((0,0,h_)),c-r*t/2+V((0,0,h_))])
+    for a,b in zip(cut,cut[1:]): hexa(f,a,b,B)
+    # tail fin at the tip
+    e=by(total); d=(e-by(total-.3)).normalized(); m=M.Translation(e-d*.12)@M.Rotation(math.atan2(-d.x,d.y),4,'Z')@SIDE
+    slab(f,m,[(-.1,-.16),(-.2,.24),(-.1,1.15),(.45,1.35),(.55,.72),(1.15,.62),(1.1,.05),(.5,-.25)],.36,B)
     return f
