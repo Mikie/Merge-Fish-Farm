@@ -20,6 +20,7 @@ def make():
     def cone(i,k):
         if kind[i] in('ring','gap'): return W2
         if (i==2 and k in(0,2,6)) or (i==6 and k==0): return B                # mint drips running down the cone
+        if k==0: return P                                                    # pink icing all the way down the back
         return W2 if k in(1,3,5,7) else W1
     Worm(st).build(f,cone,back=W2)
     h=Body([(-3.42,1.12,1.14,-.78,.24,.28,.28),(-3.1,1.26,1.34,-1.02,.32,.4,.38),(-2.05,1.26,1.36,-1.02,.32,.4,.38),(-1.65,1.0,1.06,-.8,.32,.38,.34)])
@@ -35,8 +36,11 @@ def make():
     f.glow=True; f.plate(M.Translation((1.1,-2.5,2.95))@M.Rotation(math.pi/2,4,'X'),star(.66,k=.52),.34,Y,z0=-.17); f.glow=False
     for i,(k,y,t,a) in enumerate(((0,-3.0,.14,.5),(0,-2.05,.2,-.6),(0,-3.0,.82,-.4),(2,-2.9,.72,.6),(2,-2.35,.35,-.5),(6,-2.9,.28,-.6),(6,-2.35,.65,.5),(1,-2.5,.5,.2),(7,-2.5,.5,.9))):
         p,n=h.surf(k,y,t); f.glow=i%2==0; f.box(frame(p,n,spin=a),.5,.19,.15,Y if f.glow else W,z0=-.05); f.glow=False
-    # wavy pink fins that follow the spine
+    # glowing sprinkles on the icing
+    for n_,s in enumerate((2.75,3.05,3.85,4.25,5.2,5.6)):
+        c=by(s); f.glow=n_%2==0; f.box(TR(c.x+(.28 if n_%2 else -.28)*wid(s),c.y,c.z+wid(s)*.96,rz=n_*53),.44,.18,.16,Y if f.glow else W,z0=-.04); f.glow=False
+    # wavy frill that follow the spine
     for s,k in ((1.55,1.0),(3.3,.95),(4.7,.8),(5.95,.6)):
         a,b=by(s-.1),by(s+.1); c=by(s); d=(b-a).normalized(); m=M.Translation(c+V((0,0,wid(s)*.9)))@M.Rotation(math.atan2(-d.x,d.y),4,'Z')@SIDE
-        slab(f,m,[(u*k,w*k) for u,w in ((-.55,-.25),(-.42,.5),(.25,.98),(.62,.8),(.5,-.25))],.44*k,P)
+        slab(f,m,[(u*k,w*k) for u,w in ((-.55,-.25),(-.42,.6),(.25,1.18),(.66,.96),(.5,-.25))],.44*k,B)
     return f

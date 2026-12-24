@@ -109,3 +109,35 @@ def finish_mix(f,outdir,scale=1):
         me=bpy.data.meshes.new(nm); bm.to_mesh(me); bm.free(); me.materials.append(mat); o=bpy.data.objects.new(nm,me); bpy.context.scene.collection.objects.link(o); out.append(o)
     rep['size_x_up_len']=[round(max(p[i] for p in allv)-min(p[i] for p in allv),2) for i in (0,2,1)]; rep['belly_z']=round(min(p.z for p in allv),2)
     return out,rep
+
+# ---------------------------------------------------------------- shared parts, so all 35 fish stay one family
+INK='=#35160c'; WHITE='=#ffffff'
+def eyes(f,F,x,z,w=.72,h=.82,col=INK):
+    for s in (1,-1):
+        mark(f,FRONT(F,z,s*x),rect(w,h),col); mark(f,FRONT(F,z,s*x),rect(w*.42,h*.38,w*.17,h*.22),WHITE,.055)
+def cheeks(f,F,x,z,col='=#ff7f86',w=.38,h=.24):
+    for s in (1,-1): mark(f,FRONT(F,z,s*x),rect(w,h),col)
+def smile(f,F,z,r=.5,ry=.62,col=INK,tongue='=#ff7f86',x=0,n=8):
+    mark(f,FRONT(F,z,x),[(r*math.cos(math.pi+math.pi*i/n),ry*math.sin(math.pi+math.pi*i/n)) for i in range(n+1)],col,.04)
+    if tongue: mark(f,FRONT(F,z-ry*.6,x),[(-r*.58,.05),(-r*.48,-ry*.18),(-r*.22,-ry*.32),(r*.22,-ry*.32),(r*.48,-ry*.18),(r*.58,.05),(r*.26,.12),(-r*.26,.12)],tongue,.06)
+def fantail(f,pts,col,tipc=None,cut=None,split=None,w0=.4,w1=1.25):
+    """one solid tail that gets thicker towards its end, so it is chunky from behind too.
+    pts = (y,z) starting at the root, cut = where the tip colour starts, split = height of the notch"""
+    a,b=min(p[0] for p in pts),max(p[0] for p in pts); hw=lambda y:(w0+(w1-w0)*(y-a)/(b-a))/2
+    def solid(P,c):
+        n=len(P); f.add([(-hw(y),y,z) for y,z in P]+[(hw(y),y,z) for y,z in P],[tuple(range(n-1,-1,-1)),tuple(range(n,2*n))]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)],c)
+    for half in ((pts,) if split is None else (clip(pts,(9,split),(-9,split)),clip(pts,(-9,split),(9,split)))):
+        if tipc: solid(clip(half,(cut,-9),(cut,9)),col); solid(clip(half,(cut,9),(cut,-9)),tipc)
+        else: solid(half,col)
+def paddles(f,x,y,z,col,tipc=None,size=1.0,lift=15,t=.42):
+    """little side fins, pointing out and slightly up"""
+    for s in (1,-1):
+        q=M.Translation((s*x,y,z))@M.Rotation(-s*math.radians(lift),4,'Y')@M.Rotation(s*math.radians(14),4,'Z')
+        X=[(s*a*size,b*size) for a,b in ((-.1,-.36),(.8,-.5),(1.2,-.1),(1.15,.5),(.8,.66),(-.1,.4))]
+        if tipc: tip(f,q,X,t,col,tipc,(s*.85*size,9*s),(s*.85*size,-9*s))
+        else: slab(f,q,X,t,col)
+def prism(f,m,r0,r1,h,col,n=8,z0=0,top=None):
+    """n-sided block or cone step standing on local z"""
+    A=ngon(r0,n,math.pi/n); B=ngon(r1,n,math.pi/n)
+    f.add([(x,y,z0) for x,y in A]+[(x,y,z0+h) for x,y in B],[tuple(range(n-1,-1,-1)),tuple(range(n,2*n))]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)],[col,top or col]+[col]*n,m)
+def TR(*p,rx=0,ry=0,rz=0): return M.Translation(p)@M.Rotation(math.radians(rz),4,'Z')@M.Rotation(math.radians(ry),4,'Y')@M.Rotation(math.radians(rx),4,'X')

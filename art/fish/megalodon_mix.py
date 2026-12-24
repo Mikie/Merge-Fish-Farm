@@ -21,7 +21,7 @@ def make():
     teeth(f,[(0,-3.27),(.66,-3.27),(.92,-3.0),(1.6,-2.08),(1.7,-1.55)],.22,True,T_,.44,.06,.46); teeth(f,[(0,-3.24),(.92,-3.24),(1.22,-2.98),(1.6,-2.15),(1.68,-1.6)],-.9,False,T_,.44,.06,.4)
     def gtip(m,pts,t,a,b_):                                  # fin with a glowing tip
         slab(f,m,clip(pts,b_,a),t,space); f.glow=True; slab(f,m,clip(pts,a,b_),t*.96,C); f.glow=False
-    gtip(SIDE,[(-.75,1.8),(-.1,2.9),(.8,3.75),(1.5,3.95),(1.2,2.7),(1.3,1.1)],.66,(-1,3.3),(2,3.05))
+    gtip(SIDE,[(-.3,1.7),(.3,2.8),(1.1,3.65),(1.8,3.85),(1.55,2.6),(1.6,.9)],.66,(-1,3.3),(2,3.05))
     moon=[(2.3,.62),(2.75,1.45),(3.2,2.3),(3.55,2.65),(3.5,1.6),(3.12,.3),(3.4,-.75),(3.5,-1.4),(3.15,-1.3),(2.7,-.6),(2.3,-.08)]
     gtip(SIDE,clip(moon,(2,.3),(4,.3)),.8,(2,1.7),(4,1.7)); gtip(SIDE,clip(moon,(4,.3),(2,.3)),.8,(4,-.85),(2,-.85))
     for s in (1,-1):
@@ -38,8 +38,11 @@ def make():
         for k,y,t,r in ((2,.2,.42,.44),(2,1.25,.55,.32),(0,-.55,.86,.36),(0,.62,.86,.3)):
             k2,t2=(k,t) if s>0 else ({2:6,0:0}[k],1-t); p,n=b.surf(k2,y,t2); mark(f,frame(p,n,spin=.2*s),star(r,k=.52),'='+G,.07)
     fr=frame((0,-2.62,1.46),(0,-.5,1),(0,-1,0)); f.plate(fr,[(-.46,-.42),(.46,-.42),(.5,.08),(0,.56),(-.5,.08)],.18,'='+G,z0=-.06); f.glow=True; f.box(fr,.44,.44,.36,C,.45,z0=.08); f.glow=False
+    f.glow=True                                              # glowing crystals growing out of the back
+    for x,y,z,h,a in ((.62,1.0,1.45,.8,24),(-.62,1.0,1.45,.8,-24),(.42,1.95,.95,.6,24),(-.42,1.95,.95,.6,-24)): f.box(TR(x,y,z,ry=a),.36,.36,h,C,.2,z0=-.05)
+    f.glow=False
     # crown sitting on the head, with glowing crystals growing from it
-    hm=M.Translation((0,-1.5,2.12))@M.Rotation(math.radians(9),4,'X'); ring(f,hm,1.12,.36,.4,'='+G,12); f.glow=True
+    hm=M.Translation((0,-1.5,2.12))@M.Rotation(math.radians(9),4,'X'); ring(f,hm,1.12,.36,.4,'='+G,12); prism(f,hm,1.0,1.0,.3,'='+N,12,z0=-.2); f.glow=True
     for i in range(5): a=i*math.pi*.4-math.pi/2; f.box(hm@M.Translation((1.12*math.cos(a),1.12*math.sin(a),0))@M.Rotation(a,4,'Z')@M.Rotation(.16,4,'Y'),.46,.46,1.05 if i==0 else .8,C,.2,z0=.12)
     f.glow=False
     for p in f.v+f.gv: p.z+=.8                               # ride high so the jaw stays above water

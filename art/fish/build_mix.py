@@ -1,9 +1,10 @@
-"""blender -b --python art/fish/build_mix.py -- <out_dir> guppy|roboray|icecreameel|megalodon|pond"""
+"""blender -b --python art/fish/build_mix.py -- <out_dir> <fish>|pond"""
 import sys,os,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from mixkit import *; import guppy_mix,roboray_mix,icecreameel_mix,megalodon_mix
-MODS=dict(guppy=guppy_mix,roboray=roboray_mix,icecreameel=icecreameel_mix,megalodon=megalodon_mix)
+from mixkit import *; import importlib
+KEYS='guppy bowbetta coolcarp tophattrout toasterfish partypuffer roboray icecreameel megalodon'.split()
+MODS={k:importlib.import_module(k+'_mix') for k in KEYS}
 out,key=sys.argv[sys.argv.index('--')+1:][:2]; pic=os.path.join(out,'pics'); os.makedirs(pic,exist_ok=True)
-bpy.ops.wm.read_factory_settings(use_empty=True); cam=stage(); AIM=(0,.2,1.2 if key=='megalodon' else .5)
+bpy.ops.wm.read_factory_settings(use_empty=True); cam=stage(); AIM=(0,.2,1.2 if key in('megalodon','tophattrout') else .7)
 if key!='pond':
     mod=MODS[key]; f=mod.make(); objs,r=finish_mix(f,out,mod.SCALE); export(objs,os.path.join(out,f.name))
     for k,d in dict(VIEWS,behind=(.5,.95,.8)).items(): shot(cam,os.path.join(pic,f'{f.name}_{k}.png'),d,dist=17,target=AIM)
@@ -16,7 +17,7 @@ else:
     # a crowded pond, seen from the bank the way a player would. Water height is a guess
     import random,tempfile; random.seed(9); sets=[]
     for m in MODS.values(): sets.append(finish_mix(m.make(),tempfile.mkdtemp(),m.SCALE)[0])
-    order=[0,1,2,3,0, 2,3,0,1,2, 1,0,3,2,1, 0,2,1,0,3]; turn=[.4,2.6,-.5,.6,3.5, 3.0,-.7,.2,.3,5.4, -.4,3.4,2.8,.5,2.9, -.3,.4,.2,2.5,.3]
+    order=[4,1,6,3,0, 5,8,3,7,2, 6,5,4,2,8, 1,7,6,5,0]; turn=[.4,2.6,-.5,.6,3.5, 3.0,-.7,.2,.3,5.4, -.4,3.4,2.8,.5,2.9, -.3,.4,.2,2.5,.3]
     for n,(k,a) in enumerate(zip(order,turn)):
         r,c=divmod(n,5); x,y=c*8.8+(4.4 if r%2 else 0)-19,17-r*8.2
         x+=random.uniform(-.6,.6); y+=random.uniform(-.6,.6)
