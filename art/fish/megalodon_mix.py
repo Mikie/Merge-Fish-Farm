@@ -7,7 +7,7 @@ def make():
         if n.z<-.75 and p.y>-1.2: return soft(B,p,.03)
         d=p.y+.45*abs(p.x)-.55*p.z+.2*(noise(i,j,7)-.5)
         if .1<d<.75: return soft(N2,p,.08)
-        if -.45<d<1.45: return soft(N,p,.08)
+        if -.55<d<1.6 or -3.1<d<-2.35: return soft(N,p,.08)
         return soft(S2 if n.z>.6 else S,p,.08)
     h=Body([(-3.45,.82,.92,.3,.12,.08,.08),(-3.2,1.05,1.14,.22,.14,.1,.1),(-2.1,1.78,1.8,.16,.2,.12,.12),(-1.1,1.9,2.0,.05,.24,.12,.12)])
     h.build(f,lambda i,k:R if k==4 else space,front=S)
@@ -23,13 +23,13 @@ def make():
         slab(f,m,clip(pts,b_,a),t,space); f.glow=True; slab(f,m,clip(pts,a,b_),t*.96,C); f.glow=False
     gtip(SIDE,[(-.75,1.8),(-.1,2.9),(.8,3.75),(1.5,3.95),(1.2,2.7),(1.3,1.1)],.66,(-1,3.3),(2,3.05))
     moon=[(2.3,.62),(2.75,1.45),(3.2,2.3),(3.55,2.65),(3.5,1.6),(3.12,.3),(3.4,-.75),(3.5,-1.4),(3.15,-1.3),(2.7,-.6),(2.3,-.08)]
-    gtip(SIDE,clip(moon,(2,.3),(4,.3)),.6,(2,1.7),(4,1.7)); gtip(SIDE,clip(moon,(4,.3),(2,.3)),.6,(4,-.85),(2,-.85))
+    gtip(SIDE,clip(moon,(2,.3),(4,.3)),.8,(2,1.7),(4,1.7)); gtip(SIDE,clip(moon,(4,.3),(2,.3)),.8,(4,-.85),(2,-.85))
     for s in (1,-1):
         m=M.Translation((s*1.6,-.35,-.85))@M.Rotation(s*math.radians(16),4,'Y')
         gtip(m,[(s*x,y) for x,y in ((-.2,-.6),(.75,-.35),(1.4,.55),(1.5,1.25),(.7,.85),(-.2,.6))],.5,*((( .98,3),(.98,-3)) if s>0 else ((-.98,-3),(-.98,3))))
-        pan=2 if s>0 else 6; p,n=h.surf(pan,-2.5,.42 if s>0 else .58); e=frame(p,n); q=lambda pts:[(s*x,y) for x,y in pts]   # +x = away from the nose
-        mark(f,e,q([(-.56,-.42),(.52,-.42),(.52,.5),(-.56,.16)]),K,.03); mark(f,e,q([(-.44,-.31),(.4,-.31),(.4,.36),(-.44,.08)]),'='+C,.055)
-        mark(f,e,q([(-.2,-.31),(.16,-.31),(.16,.28),(-.2,.16)]),K,.08); mark(f,e,rect(.2,.2,s*.2,.1),W,.105)
+        pan=2 if s>0 else 6; p,n=h.surf(pan,-2.5,.45 if s>0 else .55); e=frame(p,n)@M.Scale(1.16,4); q=lambda pts:[(s*x,y) for x,y in pts]   # +x = away from the nose
+        mark(f,e,q([(-.56,-.42),(.52,-.42),(.52,.5),(-.56,.16)]),K,.03); f.glow=True; mark(f,e,q([(-.46,-.33),(.42,-.33),(.42,.38),(-.46,.08)]),C,.055); f.glow=False
+        mark(f,e,q([(-.17,-.2),(.15,-.2),(.15,.29),(-.17,.17)]),K,.08); mark(f,e,rect(.2,.2,s*.2,.1),W,.105)
         mark(f,e,q([(-.66,.1),(.6,.46),(.6,.68),(-.66,.34)]),'='+G,.16)                              # gold lid, slanted and tucked in
         f.glow=True
         for i in range(3): mark(f,frame((s*1.88,-.98+i*.27,.2),(s,0,0)),rect(.14,1.15-.22*i),C,.05)
@@ -37,10 +37,10 @@ def make():
         # star map: big gold stars over the flank and back
         for k,y,t,r in ((2,.2,.42,.44),(2,1.25,.55,.32),(0,-.55,.86,.36),(0,.62,.86,.3)):
             k2,t2=(k,t) if s>0 else ({2:6,0:0}[k],1-t); p,n=b.surf(k2,y,t2); mark(f,frame(p,n,spin=.2*s),star(r,k=.52),'='+G,.07)
-    fr=frame((0,-2.62,1.46),(0,-.5,1),(0,-1,0)); f.plate(fr,[(-.6,-.55),(.6,-.55),(.66,.1),(0,.72),(-.66,.1)],.18,'='+G,z0=-.06); f.glow=True; f.box(fr,.56,.56,.4,C,.45,z0=.08); f.glow=False
-    # halo that is also a crown: gold ring with glowing crystals growing from it
-    hm=M.Translation((0,-1.55,2.38))@M.Rotation(math.radians(7),4,'X'); ring(f,hm,1.16,.34,.28,'='+G,12); f.glow=True
-    for i in range(6): a=i*math.pi/3+math.pi/6; big=i in(4,3,5); f.box(hm@M.Translation((1.16*math.cos(a),1.16*math.sin(a),0))@M.Rotation(a,4,'Z')@M.Rotation(.18,4,'Y'),.3,.3,.8 if i%2 else .56,C,.25,z0=.08)
+    fr=frame((0,-2.62,1.46),(0,-.5,1),(0,-1,0)); f.plate(fr,[(-.46,-.42),(.46,-.42),(.5,.08),(0,.56),(-.5,.08)],.18,'='+G,z0=-.06); f.glow=True; f.box(fr,.44,.44,.36,C,.45,z0=.08); f.glow=False
+    # crown sitting on the head, with glowing crystals growing from it
+    hm=M.Translation((0,-1.5,2.12))@M.Rotation(math.radians(9),4,'X'); ring(f,hm,1.12,.36,.4,'='+G,12); f.glow=True
+    for i in range(5): a=i*math.pi*.4-math.pi/2; f.box(hm@M.Translation((1.12*math.cos(a),1.12*math.sin(a),0))@M.Rotation(a,4,'Z')@M.Rotation(.16,4,'Y'),.46,.46,1.05 if i==0 else .8,C,.2,z0=.12)
     f.glow=False
     for p in f.v+f.gv: p.z+=.8                               # ride high so the jaw stays above water
     return f
