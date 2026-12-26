@@ -18,3 +18,4 @@ Chunky flat-faced head, shaped fins, painted square patches. Use this for every 
 - **Check in Studio:** real water height (the Megalodon is raised 0.8 stud on a guess), glow, size next to a player.
 - **Build:** `build_mix.py` (kit in `mixkit.py`), sheets with `sheet_set.ps1`.
 - **Source:** original geometry and textures made by script. The AI concept pictures were only a visual target. No outside assets.
+- **Christmas set (5):** same rules. Lesson from the Elf Eel: the animal must keep its own body colour from nose to tail and wear the costume. A human-skin head on a striped tube read as a sock.

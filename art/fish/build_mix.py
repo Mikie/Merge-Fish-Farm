@@ -1,10 +1,10 @@
 """blender -b --python art/fish/build_mix.py -- <out_dir> <fish>|pond"""
 import sys,os,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from mixkit import *; import importlib
-KEYS='guppy bowbetta coolcarp tophattrout toasterfish partypuffer chefsalmon kingkoi discodory astroangelfish wizardwrasse roboray icecreameel megalodon vikingpike pirateperch cowboycod ninjanemo djdolphin burgerbass rockettuna goldengoldfish galaxyguppy lavasnapper unicorntuna ghostgrouper dragonfish alienangler crystalcarp kingkrakenfish'.split()
+KEYS='guppy bowbetta coolcarp tophattrout toasterfish partypuffer chefsalmon kingkoi discodory astroangelfish wizardwrasse roboray icecreameel megalodon vikingpike pirateperch cowboycod ninjanemo djdolphin burgerbass rockettuna goldengoldfish galaxyguppy lavasnapper unicorntuna ghostgrouper dragonfish alienangler crystalcarp kingkrakenfish gingerbreadguppy elfeel reindeerray snowmanpuffer santasalmon'.split()
 MODS={k:importlib.import_module(k+'_mix') for k in KEYS}
 out,key=sys.argv[sys.argv.index('--')+1:][:2]; pic=os.path.join(out,'pics'); os.makedirs(pic,exist_ok=True)
-bpy.ops.wm.read_factory_settings(use_empty=True); cam=stage(); AIM=(0,.2,1.2 if key in('megalodon','tophattrout','chefsalmon','kingkoi','discodory','wizardwrasse','lavasnapper','unicorntuna','dragonfish','alienangler','crystalcarp','kingkrakenfish') else .7)
+bpy.ops.wm.read_factory_settings(use_empty=True); cam=stage(); AIM=(0,.2,1.2 if key in('megalodon','tophattrout','chefsalmon','kingkoi','discodory','wizardwrasse','lavasnapper','unicorntuna','dragonfish','alienangler','crystalcarp','kingkrakenfish','elfeel','reindeerray','snowmanpuffer','santasalmon') else .7)
 if key!='pond':
     mod=MODS[key]; f=mod.make(); objs,r=finish_mix(f,out,mod.SCALE); export(objs,os.path.join(out,f.name))
     for k,d in dict(VIEWS,behind=(.5,.95,.8)).items(): shot(cam,os.path.join(pic,f'{f.name}_{k}.png'),d,dist=17,target=AIM)
