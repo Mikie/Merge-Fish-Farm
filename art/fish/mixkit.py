@@ -141,3 +141,13 @@ def prism(f,m,r0,r1,h,col,n=8,z0=0,top=None):
     A=ngon(r0,n,math.pi/n); B=ngon(r1,n,math.pi/n)
     f.add([(x,y,z0) for x,y in A]+[(x,y,z0+h) for x,y in B],[tuple(range(n-1,-1,-1)),tuple(range(n,2*n))]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)],[col,top or col]+[col]*n,m)
 def TR(*p,rx=0,ry=0,rz=0): return M.Translation(p)@M.Rotation(math.radians(rz),4,'Z')@M.Rotation(math.radians(ry),4,'Y')@M.Rotation(math.radians(rx),4,'X')
+def ball(f,c,r,col,seg=10,rows=5,glow=()):
+    """faceted ball; col(row,seg) gives each tile its colour. glow = set of (row,seg) tiles lifted out as light"""
+    lat=[math.radians(-72+144*i/rows) for i in range(rows+1)]
+    P=lambda i,j,k=1: V(c)+V((math.cos(lat[i])*math.cos(2*math.pi*j/seg),math.cos(lat[i])*math.sin(2*math.pi*j/seg),math.sin(lat[i])))*r*k
+    vs=[P(i,j) for i in range(rows+1) for j in range(seg)]; q=lambda i,j:i*seg+j%seg
+    f.add(vs,[tuple(q(0,j) for j in reversed(range(seg))),tuple(q(rows,j) for j in range(seg))]+[(q(i,j),q(i,j+1),q(i+1,j+1),q(i+1,j)) for i in range(rows) for j in range(seg)],
+        [col(0,0),col(rows-1,1)]+[col(i,j) for i in range(rows) for j in range(seg)])
+    for i,j in glow:
+        a=[P(i,j,.97),P(i,j+1,.97),P(i+1,j+1,.97),P(i+1,j,.97)]; b=[P(i,j,1.05),P(i,j+1,1.05),P(i+1,j+1,1.05),P(i+1,j,1.05)]
+        f.glow=True; hexa(f,a,b,glow[(i,j)]); f.glow=False

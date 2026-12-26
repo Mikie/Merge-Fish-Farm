@@ -7,7 +7,7 @@ def make():
     N=400; L=[0]
     for i in range(N): L.append(L[-1]+(at((i+1)/N)-at(i/N)).length)
     def by(s): i=min(range(N+1),key=lambda k:abs(L[k]-s)); return at(i/N)
-    total=L[-1]; wid=lambda s:.98-.68*(s/total)**1.15
+    total=L[-1]; wid=lambda s:1.12-.72*(s/total)**1.5
     q=lambda s,k=1: tuple(by(s))+(wid(s)*k,wid(s)*k*.96)
     # pink neck, so the head belongs to the body, then a mint scoop
     Worm([q(.0,.86),q(.22,1.04),q(.75,1.04),q(.98,.9)]).build(f,lambda i,k:P)
@@ -15,13 +15,17 @@ def make():
     # waffle cone: real rings and edge strips, so the grid is always even
     st=[]; kind=[]; s=2.05
     while s<total-.35:
-        st+=[q(s,1.07),q(s+.17,1.07)]; kind+=['ring','gap']; s+=.17; g=.5*max(.7,wid(s)); st+=[q(s,1.0),q(min(s+g,total-.1),1.0)]; kind+=['wafer','gap']; s+=g
+        st+=[q(s,1.05),q(s+.13,1.05)]; kind+=['ring','gap']; s+=.13; g=1.05*max(.7,wid(s)); st+=[q(s,1.0),q(min(s+g,total-.1),1.0)]; kind+=['wafer','gap']; s+=g
     st.append(q(total)); 
     def cone(i,k):
         if kind[i] in('ring','gap'): return W2
         if (i==2 and k in(0,2,6)) or (i==6 and k==0): return B                # mint drips running down the cone
         if k==0: return P                                                    # pink icing all the way down the back
-        return W2 if k in(1,3,5,7) else W1
+        if k in(1,7) and i%8 in(2,6): return P                               # icing drips over the edge
+        return waffle
+    def waffle(p,n,i,j):
+        """crossed waffle lines on a light cone"""
+        return shade('#eba85a',.74) if (i+j)%3==0 or (i-j)%3==0 else soft('#f6c274',p,.03)
     Worm(st).build(f,cone,back=W2)
     h=Body([(-3.42,1.12,1.14,-.78,.24,.28,.28),(-3.1,1.26,1.34,-1.02,.32,.4,.38),(-2.05,1.26,1.36,-1.02,.32,.4,.38),(-1.65,1.0,1.06,-.8,.32,.38,.34)])
     h.build(f,lambda i,k:P,front=P); F=-3.42
